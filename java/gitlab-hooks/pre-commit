@@ -1,0 +1,31 @@
+#!/bin/bash
+
+
+function print2() {
+    echo "===  $*  ==="
+}
+
+print2 "RULE #1: avoid NPE!"
+print2 "begin to check style"
+
+wd=`pwd`
+print2 "current directory: $wd"
+
+checking_file=style-checking.log
+echo '' > $checking_file
+
+print2 "checking now, please wait..."
+mvn clean compile test-compile -Dfile.encoding=utf-8 -DskipCheckstyle=false -Dcheckstyle_configLocation=docs/standard/checkstyle/my_checks.xml > $checking_file
+
+err=`cat $tmpfile | grep "\[ERROR\]"`
+
+if [[ $err = "[ERROR]"* ]];then
+    print2 "error found: "
+    print2 $err
+    print2 "You have some bad code. More log can be found in: $wd/$tmpfile"
+    exit 1
+fi
+
+print2 "Done, very good, you are GREAT!"
+print2 "";
+exit 0

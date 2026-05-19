@@ -1,0 +1,478 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+        "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+        "https://checkstyle.org/dtds/configuration_1_3.dtd">
+
+<!--
+
+  Checkstyle configuration that checks the sun coding conventions from:
+
+    - the Java Language Specification at
+      https://docs.oracle.com/javase/specs/jls/se11/html/index.html
+
+    - the Sun Code Conventions at https://www.oracle.com/technetwork/java/codeconvtoc-136057.html
+
+    - the Javadoc guidelines at
+      https://www.oracle.com/technetwork/java/javase/documentation/index-137868.html
+
+    - the JDK Api documentation https://docs.oracle.com/en/java/javase/11/
+
+    - some best practices
+
+  Checkstyle is very configurable. Be sure to read the documentation at
+  https://checkstyle.org (or in your downloaded distribution).
+
+  Most Checks are configurable, be sure to consult the documentation.
+
+  To completely disable a check, just comment it out or delete it from the file.
+  To suppress certain violations please review suppression filters.
+
+  Finally, it is worth reading the documentation.
+
+-->
+
+<module name="Checker">
+    <!--
+        If you set the basedir property below, then all reported file
+        names will be relative to the specified directory. See
+        https://checkstyle.org/5.x/config.html#Checker
+
+        <property name="basedir" value="${basedir}"/>
+    -->
+    <property name="charset" value="UTF-8"/>
+    <property name="severity" value="warning"/>
+
+    <!--  https://checkstyle.sourceforge.io/config.html#Checker   -->
+    <!--  在windows机器上不配置如下两行会导致mvn checkstyle:checkstyle日志乱码   -->
+    <property name="localeCountry" value="EN"/>
+    <property name="localeLanguage" value="en"/>
+
+    <!--  待检测的文件的扩展名   -->
+    <property name="fileExtensions" value="java"/>
+
+    <!-- Excludes all 'module-info.java' files              -->
+    <!-- 排除一些文件 -->
+    <!-- See https://checkstyle.org/config_filefilters.html -->
+    <module name="BeforeExecutionExclusionFileFilter">
+        <property name="fileNamePattern" value="module\-info\.java$"/>
+    </module>
+
+    <!-- https://checkstyle.org/config_filters.html#SuppressionFilter -->
+    <module name="SuppressionFilter">
+        <property name="file" value="${org.checkstyle.sun.suppressionfilter.config}"
+                  default="checkstyle-suppressions.xml"/>
+        <property name="optional" value="true"/>
+    </module>
+
+    <!-- Checks that property files contain the same keys.         -->
+    <!-- 检查property文件是事包含相同的key -->
+    <!-- See https://checkstyle.org/config_misc.html#Translation -->
+    <module name="Translation"/>
+
+    <!-- See https://checkstyle.org/config_whitespace.html -->
+    <!-- 文件中不能有tab，因为每个人的开发工具配置tab不一样，有的人配置成4个空格，有的是8个 -->
+    <module name="FileTabCharacter">
+        <property name="eachLine" value="true"/>
+        <property name="fileExtensions" value="java, yml, xml, properties"/>
+    </module>
+
+    <!-- See https://checkstyle.org/config_misc.html -->
+    <!-- 每个文件最后要有一个空行 -->
+    <module name="NewlineAtEndOfFile"/>
+    <module name="UniqueProperties"/>
+
+    <!-- https://checkstyle.org/config_sizes.html -->
+    <!-- 文件行数限制，太多了加大理解难度  -->
+    <module name="FileLength">
+        <property name="max" value="1000"/>
+    </module>
+    <!-- 每行代码字数限制，一行代码太长了一屏显示不全会浪费不必要的移动键盘或鼠标的时间 -->
+    <module name="LineLength">
+        <property name="fileExtensions" value="java"/>
+        <property name="max" value="120"/>
+        <property name="ignorePattern" value="^package.*|^import.*|a href|href|http://|https://|ftp://"/>
+    </module>
+
+    <module name="SuppressWithPlainTextCommentFilter">
+        <property name="offCommentFormat" value="CHECKSTYLE:OFF"/>
+        <property name="onCommentFormat" value="CHECKSTYLE:ON"/>
+    </module>
+
+    <module name="TreeWalker">
+        <!-- Checks for Javadoc comments.                     -->
+        <!-- 不检查javadoc               -->
+        <!-- See https://checkstyle.org/config_javadoc.html -->
+        <!-- 无效的javadoc，javadoc注释只能在类/接口/方法上 -->
+        <module name="InvalidJavadocPosition"/>
+        <!--        <module name="JavadocMethod"/>-->
+        <!--        <module name="JavadocType"/>-->
+        <!--        <module name="JavadocVariable"/>-->
+        <!--        <module name="JavadocStyle"/>-->
+        <!--        <module name="MissingJavadocMethod"/>-->
+
+        <!-- https://checkstyle.org/config_filters.html-->
+        <!-- 允许部分代码不进行检查 -->
+        <module name="SuppressionCommentFilter">
+			<!--
+            <property name="offCommentFormat" value="CHECKSTYLE.OFF\: ([\w\|]+)"/>
+            <property name="onCommentFormat" value="CHECKSTYLE.ON\: ([\w\|]+)"/>
+			-->
+            <property name="offCommentFormat" value="CHECKSTYLE:OFF"/>
+            <property name="onCommentFormat" value="CHECKSTYLE:ON"/>
+            <property name="checkFormat" value="$1"/>
+            <property name="messageFormat" value="^Unused \w+ '$1'.$"/>
+        </module>
+        <module name="SuppressionXpathFilter">
+            <property name="file" value="${org.checkstyle.sun.suppressionxpathfilter.config}"
+                      default="checkstyle-xpath-suppressions.xml"/>
+            <property name="optional" value="true"/>
+        </module>
+
+        <!-- https://checkstyle.org/config_annotation.html -->
+        <module name="MissingOverride">
+            <property name="javaFiveCompatibility" value="true"/>
+        </module>
+
+        <!-- https://checkstyle.org/config_blocks.html -->
+        <module name="AvoidNestedBlocks">
+            <property name="allowInSwitchCase" value="true"/>
+        </module>
+        <module name="EmptyCatchBlock">
+            <property name="exceptionVariableName" value="expected|ignore|ignored"/>
+            <property name="commentFormat" value="This is expected|no handling|fall through"/>
+        </module>
+        <!--        <module name="LeftCurly"/>-->
+        <module name="NeedBraces">
+            <property name="allowSingleLineStatement" value="false"/>
+        </module>
+        <!--        <module name="RightCurly"/>-->
+
+        <!-- https://checkstyle.org/config_design.html -->
+        <!-- 这个以后要放开，校验类的扩展性问题 -->
+        <!--        <module name="DesignForExtension"/>-->
+        <!--        <module name="FinalClass"/>-->
+        <module name="HideUtilityClassConstructor"/>
+        <!-- 内部类/接口放在最底部 -->
+        <module name="InnerTypeLast"/>
+        <module name="InterfaceIsType"/>
+        <!-- 自定义的异常类不可变，只有final属性 -->
+        <module name="MutableException"/>
+        <module name="OneTopLevelClass"/>
+        <module name="ThrowsCount"/>
+        <module name="VisibilityModifier"/>
+
+        <!-- https://checkstyle.org/config_coding.html -->
+<!--        <module name="ArrayTrailingComma"/>-->
+        <module name="AvoidDoubleBraceInitialization"/>
+<!--        <module name="AvoidInlineConditionals"/>-->
+        <module name="CovariantEquals"/>
+<!--        <module name="DeclarationOrder"/>-->
+        <!-- switch中的default应该在最后 -->
+        <module name="DefaultComesLast"/>
+        <!-- 避免出现如下情况：
+            int i = 100;
+            if (i > 3); // violation, ";" right after if statement
+                i++;
+        -->
+        <module name="EmptyStatement"/>
+        <module name="EqualsAvoidNull"/>
+        <!-- 类中有equals()方法或hashCode()方法时必须得有另一个 -->
+        <module name="EqualsHashCode"/>
+        <module name="FallThrough"/>
+<!--        <module name="FinalLocalVariable"/>-->
+        <!-- 一个类的方法的参数不要和其它属性名称相同 -->
+        <module name="HiddenField">
+            <property name="ignoreConstructorParameter" value="true"/>
+            <property name="ignoreSetter" value="true"/>
+            <property name="setterCanReturnItsClass" value="true"/>
+            <property name="ignoreAbstractMethods" value="true"/>
+            <!-- only checks local variables -->
+            <property name="tokens" value="VARIABLE_DEF"/>
+        </module>
+        <!-- 不要出现类似如下的代码： java.lang.Boolean d = new java.lang.Boolean(a); -->
+        <module name="IllegalInstantiation"/>
+        <!-- 避免代码中出现一些标识符，暂未使用 -->
+        <module name="IllegalTokenText">
+            <property name="tokens" value="STRING_LITERAL,TEXT_BLOCK_CONTENT"/>
+            <property name="format" value="待屏蔽的的关键字"/>
+            <property name="ignoreCase" value="true"/>
+        </module>
+        <!-- 避免出现 想写成 if (abc == null) 但是写成 if (abc = null)的情况  -->
+        <module name="InnerAssignment"/>
+        <!--        <module name="MagicNumber"/>-->
+        <!-- 自定义xpath以使某些语句不出现在代码中 -->
+        <!--
+        <module name="MatchXpath">
+            <property name="query" value="//EXPR/EQUAL/LITERAL_NULL"/>
+            <message key="matchxpath.match" value="Use 'Objects.isNull()' instead of null check."/>
+        </module>
+        <module name="MatchXpath">
+            <property name="query" value="//LITERAL_NULL/EQUAL/EXPR"/>
+            <message key="matchxpath.match" value="Use 'Objects.isNull()' instead of null check."/>
+        </module>
+        <module name="MatchXpath">
+            <property name="query" value="//EXPR/NOT_EQUAL/LITERAL_NULL"/>
+            <message key="matchxpath.match" value="Use 'Objects.nonNull()' instead of null check."/>
+        </module>
+        <module name="MatchXpath">
+            <property name="query" value="//LITERAL_NULL/NOT_EQUAL/EXPR"/>
+            <message key="matchxpath.match" value="Use 'Objects.nonNull()' instead of null check."/>
+        </module>
+        -->
+        <!-- 强制编写构造方法 -->
+<!--        <module name="MissingCtor"/>-->
+        <!-- switch语句必须得有default -->
+        <module name="MissingSwitchDefault"/>
+        <!-- 循环控制变量不应该在循环体内被修改 -->
+        <module name="ModifiedControlVariable"/>
+        <!-- 不要一次定义多个变量，如 int lower, higher;  -->
+        <module name="MultipleVariableDeclarations"/>
+        <!-- for循环最多只能两层 -->
+        <module name="NestedForDepth">
+            <property name="max" value="2"/>
+        </module>
+        <!-- try最多只能两层 -->
+        <module name="NestedTryDepth">
+            <property name="max" value="2"/>
+        </module>
+        <!-- 与ArrayTrailingComma互斥 -->
+<!--        <module name="NoArrayTrailingComma"/>-->
+        <!-- 不要定义和使用clone()，改用构造方法 -->
+        <module name="NoClone"/>
+        <!-- 不要定义和使用finalize()-->
+        <module name="NoFinalizer"/>
+        <!-- 一行代码中仅有一条语句，目前是增加可读性 -->
+        <module name="OneStatementPerLine"/>
+        <!-- 重写的方法应该在一起 -->
+        <module name="OverloadMethodsDeclarationOrder"/>
+        <!-- 每个类都应该有一个package，且和目录一一对应 -->
+        <module name="PackageDeclaration"/>
+        <!-- 方法中的参数不能再被赋值，避免出现逻辑问题 -->
+        <module name="ParameterAssignment"/>
+        <module name="SimplifyBooleanExpression"/>
+        <module name="SimplifyBooleanReturn"/>
+        <module name="StringLiteralEquality"/>
+        <module name="SuperClone"/>
+        <module name="SuperFinalize"/>
+        <module name="UnnecessaryParentheses"/>
+        <module name="UnnecessarySemicolonAfterOuterTypeDeclaration"/>
+        <module name="UnnecessarySemicolonAfterTypeMemberDeclaration"/>
+        <module name="UnnecessarySemicolonInEnumeration"/>
+        <module name="UnnecessarySemicolonInTryWithResources"/>
+        <!-- 变量定义与再次使用之间时不要超过指定代码行数 -->
+        <!-- 暂不使用 -->
+        <!--
+        <module name="VariableDeclarationUsageDistance">
+            <property name="allowedDistance" value="4"/>
+        </module>
+        -->
+
+        <!-- https://checkstyle.org/config_header.html -->
+        <!-- 校验版权信息 -->
+<!--        <module name="Header"/>-->
+
+        <!-- https://checkstyle.org/config_imports.html -->
+        <!-- import时避免使用*，如java.util.*  -->
+        <module name="AvoidStarImport"/>
+        <!-- 避免静态导入 -->
+        <module name="AvoidStaticImport">
+            <module name="AvoidStaticImport">
+                <property name="excludes"
+                          value="org.hamcrest.MatcherAssert.*, org.junit.jupiter.api.Assertions.*, org.assertj.core.api.Assertions..*"/>
+            </module>
+        </module>
+        <!-- 自定义导入的顺序（需要和ide配置使用） -->
+<!--        <module name="CustomImportOrder">-->
+<!--            <property name="customImportOrderRules"-->
+<!--                      value="STANDARD_JAVA_PACKAGE###THIRD_PARTY_PACKAGE###STATIC"/>-->
+<!--            <property name="separateLineBetweenGroups" value="true"/>-->
+<!--        </module>-->
+        <!-- 禁用无效的导入，如sun.* -->
+        <module name="IllegalImport"/>
+        <!-- 检查冗余的导入，如java.lang.*或重复导入 -->
+        <module name="RedundantImport"/>
+        <!-- 不要使用无用的导入，多出现代码中已经删除某个类的使用了，但import中还有 -->
+        <module name="UnusedImports">
+            <!-- 是否检查javadoc中导入的包，如{@link xxx.yyy.zzz} -->
+            <property name="processJavadoc" value="false"/>
+        </module>
+
+        <!-- See https://checkstyle.org/config_javadoc.html -->
+
+        <!-- See https://checkstyle.org/config_metrics.html -->
+
+        <!-- See https://checkstyle.org/config_misc.html -->
+        <module name="ArrayTypeStyle">
+            <property name="javaStyle" value="true"/>
+        </module>
+        <module name="CommentsIndentation"/>
+        <!--
+        Spotless 负责“自动改格式”，Checkstyle 负责“禁止坏写法”。
+        <module name="Indentation">
+            <property name="basicOffset" value="4"/>
+            <property name="braceAdjustment" value="0"/>
+            <property name="caseIndent" value="4"/>
+            <property name="throwsIndent" value="4"/>
+            <property name="lineWrappingIndentation" value="4"/>
+            <property name="arrayInitIndent" value="4"/>
+        </module>
+        -->
+        <!--        <module name="FinalParameters"/>-->
+        <!-- 检测常量后面的字母，Long long1 = 1L; 比 Long long1 = 1l; 更可读 -->
+        <module name="UpperEll"/>
+
+        <!-- https://checkstyle.org/config_modifier.html -->
+        <!-- 检查修饰符顺序 -->
+        <module name="ModifierOrder"/>
+        <!-- 检查冗余的修饰符，如接口中的方法有public修饰符 -->
+        <module name="RedundantModifier"/>
+
+        <!-- https://checkstyle.org/config_naming.html -->
+<!--        <module name="AbstractClassName">-->
+<!--            <property name="format" value="^Abstract.+$|^Base.+$|.+TestBase$|.+able$|^Table$"/>-->
+<!--        </module>-->
+        <!-- 类的泛型参数的规则 -->
+        <module name="ClassTypeParameterName">
+            <property name="format" value="^[A-Z]{1,}$"/>
+        </module>
+        <!-- 接口的泛型参数的规则 -->
+        <module name="InterfaceTypeParameterName">
+            <property name="format" value="^[A-Z]{1,}$"/>
+        </module>
+        <!-- 方法的泛型参数的无则 -->
+        <module name="MethodTypeParameterName">
+            <property name="format" value="^[A-Z]{1,}$"/>
+        </module>
+
+        <module name="ConstantName">
+            <property name="format" value="^log(ger)?$|^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$"/>
+        </module>
+        <module name="LambdaParameterName"/>
+<!--        <module name="LocalFinalVariableName"/>-->
+        <module name="LocalVariableName"/>
+        <module name="MemberName"/>
+        <module name="MethodName"/>
+        <!-- 包名规范，只能有小写字母和数字，以小写字母开头 -->
+        <module name="PackageName">
+            <property name="format" value="^[a-z]+(\.[a-z][a-z0-9]*)*$"/>
+        </module>
+        <module name="ParameterName"/>
+        <module name="PatternVariableName"/>
+        <module name="RecordComponentName"/>
+        <module name="RecordTypeParameterName"/>
+        <module name="StaticVariableName"/>
+        <module name="TypeName"/>
+
+        <!-- https://checkstyle.org/config_regexp.html -->
+        <module name="Regexp">
+            <!-- . matches any character, so we need to escape it and use \. to match dots. -->
+            <property name="format" value="System\.(out|err)\.print[ln]"/>
+            <property name="severity" value="error"/>
+            <property name="illegalPattern" value="true"/>
+            <property name="message"
+                      value="please use logger rather than System.out.print/println or System.err.print/println"/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="stackTraceConsoleLogs"/>
+            <property name="severity" value="error"/>
+            <property name="format" value="\.printStackTrace\(\)"/>
+            <property name="message"
+                      value="Avoid sending stack traces to the console directly. Use a logger object instead"/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="commonslang3"/>
+            <property name="severity" value="error"/>
+            <property name="format" value="org\.apache\.commons\.lang\."/>
+            <property name="message" value="Use 'org.apache.commons.lang3' instead."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="severity" value="error"/>
+            <property name="format" value="junit.framework"/>
+            <property name="message" value="The package junit.framework belongs to JUnit v3. Use org.junit instead."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="junit4"/>
+            <property name="severity" value="warning"/>
+            <property name="format" value="org\.junit\.(Assert|Test|Before|After|BeforeClass|AfterClass)"/>
+            <property name="message" value="Prefer JUnit Jupiter APIs from org.junit.jupiter.api."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="commonsCollectionsOld"/>
+            <property name="severity" value="error"/>
+            <property name="format" value="org\.apache\.commons\.collections\."/>
+            <property name="message" value="Use 'org.apache.commons.collections4' instead."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="severity" value="error"/>
+            <property name="format" value="System\.exit\s*\("/>
+            <property name="message" value="Do not call System.exit() in application code."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="severity" value="warning"/>
+            <property name="format"
+                      value="(private|public|protected)\s+(static\s)*(final\s)*(static\s)*Logger\s+(log|LOG|LOGGER|logger)\b"/>
+            <property name="message" value="Use the Lombok @Slf4j annotation to obtain a logger object instead."/>
+        </module>
+        <!--
+        <module name="RegexpSinglelineJava">
+            <property name="severity" value="warning"/>
+            <property name="format" value="(?&lt;!\\)&quot;(?&lt;!\\)&quot;"/>
+            <property name="message" value="Consider using StringUtils.EMPTY instead"/>
+        </module>
+        -->
+        <module name="RegexpSinglelineJava">
+            <property name="severity" value="error"/>
+            <property name="format" value="log\.\w+\(((\&quot;.+\&quot;\s*\+)|(.*\s*\+\s*\&quot;))"/>
+            <property name="message"
+                      value="Avoid string concatenation for constructing log messages. Use parametric messages instead"/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="codeTagJavadocs"/>
+            <property name="severity" value="warning"/>
+            <property name="format" value="&lt;code&gt;"/>
+            <property name="message" value="Consider using '{'@code'}' tag when wrapping code elements in Javadocs"/>
+        </module>
+<!--        <module name="RegexpSinglelineJava">-->
+<!--            <property name="id" value="secureRandom"/>-->
+<!--            <property name="severity" value="warning"/>-->
+<!--            <property name="format" value="new SecureRandom\(.*\)"/>-->
+<!--            <property name="message"-->
+<!--                      value="Do not create a standalone instance of SecureRandom. Use Randoms.get() instead."/>-->
+<!--        </module>-->
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="random"/>
+            <property name="severity" value="warning"/>
+            <property name="format" value="new Random\(.*\)"/>
+            <property name="message"
+                      value="Do not create a standalone instance of Random. Use Randoms.get() instead."/>
+        </module>
+        <!-- https://checkstyle.org/config_sizes.html -->
+        <!-- 限制方法中的代码的行数，太多了加大理解难度 -->
+        <module name="MethodLength">
+            <property name="max" value="100"/>
+        </module>
+<!--        <module name="OuterTypeNumber">-->
+<!--            <property name="max" value="2"/>-->
+<!--        </module>-->
+        <!-- 限制方法的参数的个数，太多了不易理解 -->
+        <module name="ParameterNumber">
+            <property name="max" value="8"/>
+        </module>
+        <module name="RecordComponentNumber"/>
+
+        <!-- https://checkstyle.org/config_whitespace.html -->
+        <module name="EmptyForIteratorPad"/>
+        <!--        <module name="GenericWhitespace"/>-->
+        <module name="MethodParamPad"/>
+        <module name="NoWhitespaceAfter"/>
+        <module name="NoWhitespaceBefore"/>
+        <!--        <module name="OperatorWrap"/>-->
+        <!--        <module name="ParenPad"/>-->
+<!--        <module name="SeparatorWrap"/>-->
+        <!--        <module name="SingleSpaceSeparator"/>-->
+        <module name="TypecastParenPad"/>
+        <module name="WhitespaceAfter"/>
+        <!--        <module name="WhitespaceAround"/>-->
+    </module>
+
+</module>

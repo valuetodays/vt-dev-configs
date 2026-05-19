@@ -1,0 +1,18 @@
+#!/bin/sh
+#
+
+# Hook to make sure that  commit message line has 8 characters at least
+ 
+while read line; do
+    # Skip comments
+    if [ "${line:0:1}" == "#" ]; then
+        continue
+    fi
+    if [ ${#line} -lt 8 ]; then
+        echo "Commit messages are limite to 8 characters at least."
+        echo "The following commit message has ${#line} characters."
+        echo "${line}"
+        exit 1
+    fi
+done < "${1}"
+ 
